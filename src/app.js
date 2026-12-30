@@ -119,7 +119,7 @@ function showList(add){
 }
 $('#clear').onclick=()=>{list.length=0;showList()};
 $('#get').onclick=()=>{
-  const ps=all1(),here=ps.filter(o=>o.a.p===plate);if(here.some(m=>faults(m,ps).some(f=>f[0]>1)))return say('#pout','Fix the red parts first, or tap “Arrange for me”.');
+  const ps=all1(),here=ps.filter(o=>o.a.p===plate);if(here.some(m=>faults(m,ps).some(f=>f[0]>1)))return say('#pout','Fix the orange-red parts first, or tap “Arrange for me”.');
   const n=Math.max(...ps.map(o=>o.a.p+1));get3mf('plate'+(n>1?'-'+(plate+1):'')+'_'+here.length+'-part'+(here.length>1?'s':'')+'_'+mat(here[0].i).toLowerCase()+'.3mf',here,'#pout');
 };
 new IntersectionObserver(e=>{pill.style.visibility=e.at(-1).isIntersecting?'hidden':''}).observe(box);
