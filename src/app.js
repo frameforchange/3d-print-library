@@ -9,50 +9,52 @@ const work=store.get('work')||{},saved=store.get('copies')||[],list=store.get('b
 let id=PARTS[store.get('part')]?store.get('part'):'peg-hook',M=null,model=null,late=0;
 for(const i in PARTS)work[i]={...fresh(i),...work[i]}; // fills in settings added since the last visit
 const val=i=>work[i];
-const full=v=>({...v,off:new Set(v.off)});
+const full=v=>({tilt:0,lean:0,angle:90,...v,off:new Set(v.off)});
 const fieldsOf=i=>[...PARTS[i].fields,['corner_r','Rounded corners',ROUND[i][0],0,ROUND[i][1]]];
 function nameOf(i,v){
   const P=PARTS[i],g=grid(i,full(v)),f=x=>String(+(+x).toFixed(2)),p=[i==='peg-hook'?'long-peg-hook':i,P.key.map(k=>f(v[k])).join('x')+'mm'+(P.tail?'-'+P.tail:'')];
   if(i==='tray')p.push(v.cols*v.rows===1?'no-dividers':v.cols+'x'+v.rows+'-compartments');
-  for(const [k,l,d] of P.fields)if(!P.key.includes(k)&&!['cols','rows'].includes(k)&&v[k]!==d&&(k!=='screw_d'||!v.prongs))p.push(f(v[k])+'mm-'+{tip:'tip',width:'wide',height:'tall',screw_d:'screw'}[k]);
+  for(const [k,l,d] of P.fields)if(!P.key.includes(k)&&!['cols','rows'].includes(k)&&v[k]!==d&&(k!=='screw_d'||!v.prongs))p.push(f(v[k])+({tilt:'deg-tilt',lean:'deg-lean',angle:'deg-angle'}[k]||'mm-'+{tip:'tip',width:'wide',height:'tall',screw_d:'screw'}[k]));
   if(!v.prongs)p.push('no-prongs');else{
     let n=0,all=0;for(let r=0;r<g.R;r++)for(let c=0;c<g.C;c++)if(!g.blocked(c,r)){all++;if(!v.off.includes(c+','+r))n++}
     if(n<all)p.push(n+'-prongs');if(v.pitch!==16)p.push(f(v.pitch)+'mm-pegs');if(v.peg_d!==4.2)p.push(f(v.peg_d)+'mm-thick-prongs');if(v.pin_len!==3.5)p.push(f(v.pin_len)+'mm-pins');if(v.lip_len!==5)p.push(f(v.lip_len)+'mm-hooks');if(v.grip!==2)p.push(f(v.grip)+'mm-gap')}
   if(v.corner_r!==ROUND[i][0])p.push(f(v.corner_r)+'mm-corners');
   return p.join('_');
 }
-function make(i,v){const s=build(M,i,full(v)),b=s.boundingBox(),m=s.getMesh();const out=s.project(),o=out.simplify(.2).toPolygons().map(p=>p.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]));out.delete();
-  const r={b:b.max.map(x=>+x.toFixed(1)),V:m.vertProperties.slice(),F:m.triVerts.slice(),np:m.numProp,o};s.delete();return r}
+function make(i,v,quick){const s=build(M,i,full(v)),b=s.boundingBox(),m=s.getMesh();let o=[];if(!quick){const out=s.project();o=out.simplify(.2).toPolygons().map(p=>p.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]));out.delete()}
+  const r={min:s.min,b:b.max.map(x=>+x.toFixed(1)),V:m.vertProperties.slice(),F:m.triVerts.slice(),np:m.numProp,o};s.delete();return r}
 function draw(){
   const v=val(id),P=PARTS[id];store.set('work',work);store.set('part',id);
   say('#file',nameOf(id,v)+'.3mf');prongs();
-  if(!M)return;clearTimeout(late);late=setTimeout(()=>{
-    try{model=make(id,v);show3d(model);const[w,d,h]=model.b,big=Math.max(w,d,h)>256;
-      say('#size',big?'Too big for the A1: '+[w,d,h].map(Math.round).join(' × ')+' mm. The most it can print is 256 mm each way.':'Prints '+[w,d,h].map(Math.round).join(' × ')+' mm, '+P.material+', '+P.walls+' walls, '+P.infill+'% infill, supports '+(v.prongs?'on':'off')+'.');
+  if(!act)wait=(clearTimeout(wait),setTimeout(mark,400));
+  if(!M||late)return;late=setTimeout(()=>{late=0;const v=val(id),P=PARTS[id];
+    try{model=make(id,v,true);show3d(model);const[w,d,h]=model.b,big=Math.max(w,d,h)>256;
+      say('#size',big?'Too big for the A1: '+[w,d,h].map(Math.round).join(' × ')+' mm. The most it can print is 256 mm each way.':'Prints '+['X ','Y ','Z '].map((a,i)=>a+Math.round([w,d,h][i])).join(' × ')+' mm, '+P.material+', '+P.walls+' walls, '+P.infill+'% infill, supports '+(v.prongs?'on':'off')+'.');
       for(const b of $$('.needs'))b.disabled=big}catch(e){model=null;say('#size','That combination doesn’t work. Try sizes closer to the starting ones.');for(const b of $$('.needs'))b.disabled=true}
-  },60);
+  },act?0:40);
 }
-function open(i){
-  id=i;const P=PARTS[id],v=val(id);$('#name').textContent=P.name;say('#use',P.use);say('#needs',P.needs);say('#tip',P.note);
+function open(i,same){
+  if(i!==id&&past[id])mark();id=i;const P=PARTS[id],v=val(id);$('#name').textContent=P.name;say('#use',P.use);say('#needs',P.needs);say('#tip',P.note);
   for(const b of $$('nav button'))b.setAttribute('aria-pressed',b.dataset.i===id);
   const F=$('#fields');F.replaceChildren();for(const f of fieldsOf(id))field(F,f,v);
   const A=$('#adv');A.replaceChildren();for(const f of ADV)field(A,f,v);
-  versions();fillNotes();say('#out','');draw();
+  versions();fillNotes();say('#out','');draw();mark();
+  if(!same){zoom=1;pan=[0,0];setMode('shape');ang=.7;tilt=.45}
 }
-function field(p,[k,l,d,lo,hi,step],v){
-  const L=T('label',l,p),s=T('span',null,L),i=T('input',null,s,{id:'f-'+k,inputmode:'decimal',autocomplete:'off'});i.value=v[k];if(!step)T('i','mm',s);const m=T('small',null,L);
-  i.oninput=()=>{const x=num(i.value,NaN),ok=x>=lo&&x<=hi&&(!step||x===Math.round(x));m.textContent=ok?'':lo+' to '+hi;L.classList.toggle('bad',!ok);if(ok){v[k]=x;if(k==='pitch'||k==='peg_d'||k==='grip'){store.set('board',{...store.get('board'),[k]:x})}$('#ver').value='';say('#out','');draw()}};
+function field(p,[k,l,d,lo,hi,step,unit],v){
+  const L=T('label',l,p),s=T('span',null,L),i=T('input',null,s,{id:'f-'+k,'data-k':k,inputmode:'decimal',autocomplete:'off'});i.value=v[k];if(!step)T('i',unit||'mm',s);const m=T('small',null,L);
+  i.oninput=()=>{const x=num(i.value,NaN),ok=x>=lo&&x<=hi&&(!step||x===Math.round(x));m.textContent=ok?'':lo+' to '+hi;L.classList.toggle('bad',!ok);if(ok){v[k]=x;boardKeep(k,x);$('#ver').value='';say('#out','');draw();sync()}};
 }
 // ---- prong picker: the back of the part, seen from behind
 function prongs(){
-  const v=val(id),g=grid(id,full(v)),S=v.pitch,svg=$('#pr'),k=S*.7;$('#pron').checked=!!v.prongs;$('#prbox').hidden=!v.prongs;svg.replaceChildren();if(!v.prongs)return;
+  const v=val(id),g=grid(id,full(v)),S=v.pitch,svg=$('#pr'),k=S*.7;$('#pron').checked=!!v.prongs;$('#prbox').hidden=!v.prongs;for(const b of $$('#modes [data-m]:not([data-m=shape])'))b.disabled=!v.prongs;if(!v.prongs&&mode!=='shape')setMode('shape');svg.replaceChildren();if(!v.prongs)return;
   svg.setAttribute('viewBox',[-k,-k,g.W+2*k,g.H+2*k].join(' '));
-  for(let c=-2;c<g.C+2;c++)for(let r=-2;r<g.R+2;r++)el('circle',{cx:g.x0+c*S,cy:3+r*S,r:2.9,fill:'#0d0e14'},svg);
-  el('rect',{width:g.W,height:g.H,rx:2,fill:'#3557e6',opacity:.88},svg);let a=0,b=0;
+  for(let c=-2;c<g.C+2;c++)for(let r=-2;r<g.R+2;r++)el('circle',{cx:g.x0+c*S,cy:3+r*S,r:2.9,fill:'#0e0b0c'},svg);
+  el('rect',{width:g.W,height:g.H,rx:2,fill:'#e64e25',opacity:.92},svg);let a=0,b=0;
   for(let r=0;r<g.R;r++)for(let c=0;c<g.C;c++){
     if(g.blocked(c,r))continue;const x=g.x0+c*S,y=3+r*S,key=c+','+r,on=!v.off.includes(key),G=el('g',{class:'h',tabindex:0,role:'checkbox','aria-checked':on,'aria-label':(r?'Pin':'Hook')+', row '+(r+1)+', column '+(c+1),'data-k':key},svg);
     el('circle',{class:'t',cx:x,cy:y,r:Math.min(S*.48,8),fill:'transparent'},G);
-    if(on){r?b++:a++;r?el('circle',{cx:x,cy:y,r:v.peg_d/2+.3,fill:'#f6b81a'},G):el('rect',{x:x-v.peg_d/2,y:y-v.lip_len-2,width:v.peg_d,height:v.lip_len+4,rx:2,fill:'#f6b81a'},G)}else el('circle',{cx:x,cy:y,r:2.3,fill:'none',stroke:'#fff','stroke-width':.5,'stroke-dasharray':'1.2 1'},G);
+    if(on){r?b++:a++;r?el('circle',{cx:x,cy:y,r:v.peg_d/2+.3,fill:'#fff'},G):el('rect',{x:x-v.peg_d/2,y:y-v.lip_len-2,width:v.peg_d,height:v.lip_len+4,rx:2,fill:'#fff'},G)}else el('circle',{cx:x,cy:y,r:2.3,fill:'none',stroke:'#241f20','stroke-width':.6,'stroke-dasharray':'1.2 1'},G);
     const flip=()=>{v.off=on?[...v.off,key]:v.off.filter(o=>o!==key);$('#ver').value='';draw()};
     G.onclick=flip;G.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();$('#pr [data-k="'+key+'"]')?.focus()}};
   }
@@ -60,11 +62,11 @@ function prongs(){
 }
 // ---- saved copies
 function versions(){const s=$('#ver'),mine=saved.filter(c=>c.p===id);s.replaceChildren(new Option(mine.length?'The one you’re editing':'No saved copies yet',''),...mine.map(c=>new Option(c.f,c.f)));$('#drop').hidden=true}
-$('#ver').onchange=()=>{const c=saved.find(c=>c.p===id&&c.f===$('#ver').value);if(!c)return versions();work[id]=structuredClone(c.v);const f=c.f;open(id);$('#ver').value=f;$('#drop').hidden=false};
+$('#ver').onchange=()=>{const c=saved.find(c=>c.p===id&&c.f===$('#ver').value);if(!c)return versions();work[id]={...fresh(id),...structuredClone(c.v)};const f=c.f;open(id);$('#ver').value=f;$('#drop').hidden=false};
 $('#save').onclick=()=>{const v=structuredClone(val(id)),same=saved.find(c=>c.p===id&&JSON.stringify(c.v)===JSON.stringify(v));let f=nameOf(id,v),k=2;
   if(!same){while(saved.some(c=>c.f===f))f=nameOf(id,v)+'_v'+k++;saved.push({p:id,f,v});store.set('copies',saved)}versions();$('#ver').value=same?same.f:f;$('#drop').hidden=false;say('#out',same?'You already saved this one.':'Saved on this device. It’s in the drop-down.')};
 $('#drop').onclick=()=>{const k=saved.findIndex(c=>c.p===id&&c.f===$('#ver').value);if(k>=0)saved.splice(k,1);store.set('copies',saved);versions();say('#out','Removed the saved copy.')};
-$('#reset').onclick=()=>{work[id]=fresh(id);open(id)};
+$('#reset').onclick=()=>{mark();work[id]=fresh(id);open(id)};
 $('#pron').onchange=e=>{val(id).prongs=e.target.checked?1:0;$('#ver').value='';draw()};
 $('#fill').onclick=()=>{val(id).off=[];draw()};
 $('#add').onclick=()=>{const v=structuredClone(val(id)),m=make(id,v),f=$('#ver').value||nameOf(id,v),x=list.find(i=>i.p===id&&JSON.stringify(i.v)===JSON.stringify(v));x?x.q++:list.push({p:id,n:PARTS[id].name,f,v,b:m.b,o:m.o,q:1});showList(true);say('#out','Added to the plate below.')};
@@ -140,35 +142,9 @@ $('#send').onclick=async()=>{const t=report(),p=$('#sent');p.textContent=t;p.hid
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'3D print library test notes',text:t});return say('#nout','Thanks. If nothing was sent, copy the text below.')}catch(e){if(e.name==='AbortError')return say('#nout','Not sent yet. You can copy the text below instead.')}
   try{await navigator.clipboard.writeText(t);say('#nout','Copied. Paste it into a message to the person who sent you this page.')}catch{say('#nout','Copy the text below and send it to the person who sent you this page.')}};
 
-// ---- the spinning model
-const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:true,alpha:true});let ang=.7,tilt=.45,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches,count=0,R3=1,prog,dragging=null,want=true;
-if(gl){
-  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};prog=gl.createProgram();
-  gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;uniform mat3 r;uniform vec2 a;varying vec3 N;void main(){N=r*n;vec3 q=r*p;gl_Position=vec4(q.x*a.x,q.y*a.y,-q.z*.4,1.);}'));
-  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 N;void main(){vec3 n=normalize(N);float l=.42+.5*max(dot(n,normalize(vec3(-.5,.8,.7))),0.)+.18*max(dot(n,normalize(vec3(.8,-.1,.5))),0.);gl_FragColor=vec4(vec3(.24,.39,1.)*l*1.05,1.);}'));
-  gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
-}else say('#hint','This browser can’t show the 3D view, but the print files still work.');
-function show3d(m){
-  if(!gl)return;const f=m.F,V=m.V,k=m.np,o=new Float32Array(f.length*6),c=m.b.map(x=>x/2);R3=Math.hypot(...c);
-  for(let t=0,w=0;t<f.length;t+=3){const p=[0,1,2].map(j=>[0,1,2].map(a=>V[f[t+j]*k+a]-c[a])),u=p[1].map((x,a)=>x-p[0][a]),v=p[2].map((x,a)=>x-p[0][a]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;for(const q of p){o.set([q[0],q[1],q[2],n[0]/l,n[1]/l,n[2]/l],w);w+=6}}
-  gl.bindBuffer(gl.ARRAY_BUFFER,show3d.b??=gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,o,gl.STATIC_DRAW);count=o.length/6;
-  for(const[n,s]of[['p',0],['n',12]]){const a=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,s)}want=true;
-}
-function frame(){
-  requestAnimationFrame(frame);if(!gl||!count||!(spin||want))return;want=false;if(spin&&!dragging)ang+=.006;
-  const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const c=Math.cos(ang),s=Math.sin(ang),C=Math.cos(tilt),S=Math.sin(tilt),z=Math.min(w,h)/R3*.98; // x right, y up on screen, z towards you; the plate is flat
-  gl.uniformMatrix3fv(gl.getUniformLocation(prog,'r'),false,[c/R3,s*S/R3,-s*C/R3,-s/R3,c*S/R3,-c*C/R3,0,C/R3,S/R3]);gl.uniform2f(gl.getUniformLocation(prog,'a'),z*R3/w,z*R3/h);gl.drawArrays(gl.TRIANGLES,0,count);
-}
-cv.onpointerdown=e=>{dragging=[e.clientX,e.clientY];spin=false;$('#spin').textContent='Spin';try{cv.setPointerCapture(e.pointerId)}catch{}};
-cv.onpointermove=e=>{if(!dragging)return;ang+=(e.clientX-dragging[0])*.01;if(e.pointerType==='mouse')tilt=Math.max(-1.5,Math.min(1.5,tilt+(e.clientY-dragging[1])*.01));dragging=[e.clientX,e.clientY];want=true};
-cv.onpointerup=cv.onpointercancel=()=>{dragging=null};
-$('#spin').onclick=()=>{spin=!spin;$('#spin').textContent=spin?'Stop':'Spin'};$('#over').onclick=()=>{tilt=tilt>0?-.5:.45;$('#over').textContent=tilt>0?'See underneath':'See the top';want=true};
-if(!spin)$('#spin').textContent='Spin';addEventListener('resize',()=>want=true);
-
+/*EDIT*/
 // ---- start
 for(const b of $$('nav button'))b.onclick=()=>{open(b.dataset.i);$('#editor').scrollIntoView({behavior:'smooth'})};
-open(id);showList();frame();
+open(id);showList();choose(null);frame();
 try{const bin=Uint8Array.from(atob($('#wasm').textContent.trim()),c=>c.charCodeAt(0));M=await Module({wasmBinary:bin,locateFile:f=>f});M.setup?.();window.READY=1;draw()}
 catch(e){say('#size','This browser can’t build the parts. Please try Chrome or Safari, up to date.')}

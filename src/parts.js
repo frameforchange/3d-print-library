@@ -2,9 +2,9 @@
 // build(M, id, v) returns {solid, notes}: the part as it lies on the plate, back prongs included.
 export const PARTS = {
   'peg-hook': {name: 'Long peg hook', use: 'Hangs cables, straps and light gear out from your peg board.', walls: 5, infill: 50, material: 'PETG',
-    fields: [['reach', 'Arm length', 100, 30, 200], ['tip', 'End stop height', 12, 5, 30]], needs: 'Nothing else', note: 'Start with 1 kg or less.', tail: 'arm', key: ['reach']},
+    fields: [['reach', 'Arm length', 100, 30, 200], ['tip', 'End stop height', 12, 5, 30], ['tilt', 'Arm tilts up', 0, 0, 30, 0, '°']], needs: 'Nothing else', note: 'Start with 1 kg or less.', tail: 'arm', key: ['reach']},
   'l-bracket': {name: 'L-bracket', use: 'Holds up a small shelf, or joins two surfaces at a right angle.', walls: 4, infill: 40, material: 'PETG',
-    fields: [['foot', 'Shelf leg', 40, 20, 150], ['wall', 'Back leg', 40, 22, 200], ['width', 'Width', 25, 12, 100], ['screw_d', 'Screw hole', 4.5, 2, 8]], needs: 'Two screws if you turn the prongs off', note: 'Prints on its side so the layers run around the bend.', key: ['foot', 'wall']},
+    fields: [['foot', 'Shelf leg', 40, 20, 150], ['wall', 'Back leg', 40, 22, 200], ['width', 'Width', 25, 12, 100], ['angle', 'Angle between the legs', 90, 60, 135, 0, '°'], ['screw_d', 'Screw hole', 4.5, 2, 8]], needs: 'Two screws if you turn the prongs off', note: 'Prints on its side so the layers run around the bend.', key: ['foot', 'wall']},
   'cable-clip': {name: 'Cable clip', use: 'Holds a cable against the board. The cable threads through.', walls: 3, infill: 40, material: 'PETG',
     fields: [['cable_d', 'Cable diameter', 6, 2, 40], ['screw_d', 'Screw hole', 4.2, 2, 6]], needs: 'One screw if you turn the prongs off', note: 'Measure the cable with its outer jacket on.', tail: 'cable', key: ['cable_d']},
   'cold-shoe': {name: 'Cold-shoe mount', use: 'Cradles a phone, small monitor or recorder. Turn the prongs off to get a camera shoe foot instead.', walls: 4, infill: 40, material: 'PETG',
@@ -16,7 +16,7 @@ export const PARTS = {
   'tray': {name: 'Box or tray', use: 'Sorts small parts, batteries, cards and adapters.', walls: 3, infill: 15, material: 'PLA',
     fields: [['inner_l', 'Inside length', 120, 25, 240], ['inner_w', 'Inside width', 80, 20, 240], ['inner_h', 'Inside height', 30, 10, 200], ['cols', 'Compartments along', 3, 1, 12, 1], ['rows', 'Compartments deep', 2, 1, 12, 1]], needs: 'Nothing else', note: 'One compartment each way makes a plain box. Keep loads light.', key: ['inner_l', 'inner_w', 'inner_h']},
   'hook': {name: 'Hook', use: 'Hangs headphones, cables or light gear.', walls: 5, infill: 50, material: 'PETG',
-    fields: [['opening', 'Gap inside the hook', 30, 10, 100], ['tip', 'Tip height', 15, 5, 60], ['screw_d', 'Screw hole', 4.5, 2, 7]], needs: 'Two screws if you turn the prongs off', note: 'Measure the widest part of what will hang on it.', tail: 'gap', key: ['opening']},
+    fields: [['opening', 'Gap inside the hook', 30, 10, 100], ['tip', 'Tip height', 15, 5, 60], ['lean', 'Tip leans out', 0, 0, 45, 0, '°'], ['screw_d', 'Screw hole', 4.5, 2, 7]], needs: 'Two screws if you turn the prongs off', note: 'Measure the widest part of what will hang on it.', tail: 'gap', key: ['opening']},
 };
 // Rounded corners: default and the most each part can take
 export const ROUND = {'peg-hook': [1.5, 2.5], 'l-bracket': [1, 2], 'cable-clip': [1, 1.4], 'cold-shoe': [1, 1.1], 'mount-plate': [4, 8], 'rod-clamp': [1, 2], tray: [3, 4], hook: [1, 2.5]};
@@ -71,13 +71,16 @@ export function build(M, id, v) {
   let shape, W0 = W;
   const across = (d, y, z = W / 2, x0 = -50, x1 = 100) => at(turn(rod(d, x1 - x0), 0, 90, 0), x0, y, z); // a hole straight into the board
   if (id === 'peg-hook') {
-    const plate = 7, arm = 9, low = -(2 * v.pitch + 10), top = 3, e = plate + v.reach + arm;
-    const s = soft(add(rect(plate, top - low, plate / 2, (top + low) / 2), poly([[0, low], [plate, low], [plate + v.reach * 0.45, -14 - arm], [e, -8 - arm], [e, -8], [0, -14]]), poly([[e - arm, -10 - arm / 2], [e, -8 - arm], [e, v.tip - 8], [e - arm + 2, v.tip - 8]])), r);
+    const plate = 7, arm = 9, low = -(2 * v.pitch + 10), top = 3, e = plate + v.reach + arm, T = Math.tan(v.tilt * Math.PI / 180);
+    const up = p => poly(p.map(([x, y]) => [x, y + Math.max(0, x - plate) * T])); // tilting slides the arm up and keeps the end stop upright
+    const s = soft(add(rect(plate, top - low, plate / 2, (top + low) / 2), up([[0, low], [plate, low], [plate + v.reach * 0.45, -14 - arm], [e, -8 - arm], [e, -8], [plate, -14 + 6 * plate / e], [0, -14]]), up([[e - arm, -10 - arm / 2], [e, -8 - arm], [e, v.tip - 8], [e - arm + 2, v.tip - 8]])), r);
     shape = ext($(s.translate(0, -low)), W);
   } else if (id === 'l-bracket') {
-    const t = 5, s = soft(add(poly([[0, 0], [v.foot, 0], [v.foot, t], [t, t], [t, v.wall], [0, v.wall]]), poly([[0, 0], [t + 8, 0], [t + 8, t], [t, t + 8], [0, t + 8]])), r);
+    const t = 5, {u, n, I} = legs(v), go = (p, a, b) => [p[0] + u[0] * a + n[0] * b, p[1] + u[1] * a + n[1] * b], O = [0, 0], J = go(I, 8, 0);
+    const foot = $(poly([O, go(O, v.foot, 0), go(O, v.foot, t), go(O, 0, t)]).intersect(rect(400, 800, 200, 0)));
+    const s = soft(add(rect(t, v.wall, t / 2, v.wall / 2), foot, poly([O, go(J, 0, -t), J, [I[0], I[1] + 8], [0, I[1] + 8]])), r);
     shape = ext(s, W);
-    if (!on) shape = cut(shape, across(v.screw_d, v.wall * 0.7), at(turn(rod(v.screw_d, 100), 90, 0, 0), v.foot * 0.7, 50, W / 2));
+    if (!on) shape = cut(shape, across(v.screw_d, v.wall * 0.7), turn(at(turn(rod(v.screw_d, t + 14), 90, 0, 0), v.foot * 0.7, t + 10, W / 2), 0, 0, 90 - v.angle));
   } else if (id === 'cable-clip') {
     // drawn with the cable along z; the hook end of the tab is the top
     const g = v.cable_d + 0.2, wl = 2.4, tab = g / 2 + wl + 10.5, side = g / 2 + wl, wide = on ? W : 12, P = on ? 5 : 0, all = rect(400, 200, 0, 100 + 0), top = tab;
@@ -97,7 +100,7 @@ export function build(M, id, v) {
   } else if (id === 'hook') {
     const t = 6, q = (v.opening + t) / 2, h = q + v.tip + 43;
     const ring = $(cut(circ(2 * q + t, t / 2 + q, q), circ(2 * q - t, t / 2 + q, q)).intersect(rect(4 * q + 40, q + 10, q, (q - 10) / 2)));
-    shape = ext(round(add(ring, rect(t, h - q + 0.02, t / 2, (h + q) / 2), rect(t, v.tip + 0.02, 2 * q + t / 2, q + v.tip / 2)), r), W);
+    shape = ext(round(add(ring, rect(t, h - q + 0.02, t / 2, (h + q) / 2), $($(rect(t, v.tip + 0.02, 0, v.tip / 2).rotate(-v.lean)).translate(2 * q + t / 2, q)), ...(v.lean ? [circ(t, 2 * q + t / 2, q)] : [])), r), W);
     if (!on) shape = cut(shape, across(v.screw_d, h - 8, W / 2, -1, t + 1), across(v.screw_d, q + v.tip + 10, W / 2, -1, t + 1));
     shape = at(shape, 0, -q, 0); // the flat back starts above the bend
   } else if (id === 'tray') {
@@ -126,10 +129,60 @@ export function build(M, id, v) {
     shape = add(shape, p);
   }
   // Which way up it prints
-  if (id === 'tray' || (id === 'cold-shoe' && on)) shape = turn(shape, 90, 0, 0); // standing on its floor
-  else if (id === 'cold-shoe' || (id === 'mount-plate' && !on)) shape = turn(shape, 0, -90, 0); // on its back
+  const way = lies(id, v);
+  if (way) shape = way === 1 ? turn(shape, 90, 0, 0) : turn(shape, 0, -90, 0); // 1 stands on its floor, 2 lies on its back
   const box = shape.boundingBox();
   const solid = shape.translate(-box.min[0], -box.min[1], -box.min[2]);
+  solid.min = box.min;
   bin.forEach(o => { try { o.delete(); } catch {} });
   return solid;
+}
+
+const lies = (id, v) => id === 'tray' || (id === 'cold-shoe' && v.prongs) ? 1 : id === 'cold-shoe' || (id === 'mount-plate' && !v.prongs) ? 2 : 0;
+// from the drawing (x out from the board, y up, z across) to the way the part lies on the plate
+export const lay = (id, v, [x, y, z]) => [[x, y, z], [x, -z, y], [-z, y, x]][lies(id, v)];
+// the L-bracket's shelf leg: which way it runs, which way is its inner face, and where the inner faces meet
+function legs(v) {
+  const a = v.angle * Math.PI / 180, u = [Math.sin(a), Math.cos(a)], n = [-Math.cos(a), Math.sin(a)], s = 5 * (1 + Math.cos(a)) / Math.sin(a);
+  return {u, n, I: [n[0] * 5 + u[0] * s, n[1] * 5 + u[1] * s]};
+}
+// The points you can drag. Each one has a place on the part and one or more moves: [setting, direction, change per mm of drag].
+export function points(id, v) {
+  const on = v.prongs, deg = 180 / Math.PI, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], q = Math.SQRT1_2, g = grid(id, v), W = g.W, r = v.corner_r;
+  const P = (n, p, ...m) => ({n, p, m}), hole = (p, k = 2, d = Z) => on ? [] : [P('Screw hole', p, ['screw_d', d, k])];
+  const corner = (p, d) => P('Rounded corners', p.map((c, i) => c + d[i] * r), ['corner_r', d, 0.2]);
+  const shape = {
+    'peg-hook': () => { const y = 2 * v.pitch + 10, T = Math.tan(v.tilt / deg), e = 16 + v.reach, up = (v.reach + 9) * T, c = Math.cos(v.tilt / deg);
+      return [P('End of the arm', [e, y - 13 + up, W / 2], ['reach', X, 1], ['tilt', Y, c * c * deg / (v.reach + 9)]), P('End stop', [e - 3, y + v.tip - 8 + up, W / 2], ['tip', Y, 1]), corner([7, y + 3, W], [-q, -q, 0])]; },
+    'l-bracket': () => { const {u, n} = legs(v);
+      return [P('End of the shelf leg', [u[0] * v.foot + n[0] * 2.5, u[1] * v.foot + n[1] * 2.5, W / 2], ['foot', [...u, 0], 1], ['angle', [-n[0], -n[1], 0], deg / v.foot]), P('Top of the back leg', [2.5, v.wall, W / 2], ['wall', Y, 1]),
+        P('Side', [u[0] * v.foot * 0.45 + n[0] * 5, u[1] * v.foot * 0.45 + n[1] * 5, W], ['width', Z, 1]), corner([5, v.wall, W], [-q, -q, 0]), ...hole([5, v.wall * 0.7, W / 2 + v.screw_d / 2])]; },
+    'cable-clip': () => { const w = v.cable_d + 0.2, b = on ? 5 : 0, H = w + 15.3, wide = on ? W : 12;
+      return [P('Top of the clip', [b + w + 2.4, w / 2 + 2.4, wide / 2], ['cable_d', X, 1]), corner([b + 3, H, wide], [-q, -q, 0]), ...hole([3, H - 5.25, 6 + v.screw_d / 2])]; },
+    'cold-shoe': () => { const o = v.device_w + 6.4, d = v.device_t + 8;
+      return [P('Top corner', [d, v.height + 3, o], ['device_w', Z, 1], ['height', Y, 1], ['device_t', X, 1]), corner([d, v.height + 3, 0], [-q, 0, q])]; },
+    'mount-plate': () => [P('Corner', [9, v.width, v.length], ['length', Z, 1], ['width', Y, 1]), corner([9, v.width, 0], [0, -q, q]), ...hole([9, 7, 7 + v.screw_d / 2])],
+    'rod-clamp': () => { const b = v.rod_d + 0.2, L = b + 20 + 4 * v.screw_d;
+      return [P('Inside of the ring', [5 + b / 2 * (1 + q), L / 2 - b / 2 * q, W], ['rod_d', X, 1 / (0.5 + q / 2)]), corner([5, 0, W], [-q, q, 0]), ...hole([5, v.screw_d * 1.5 + 2, W / 2], 1 / 1.5, Y)]; },
+    tray: () => { const l = v.inner_l + 4.8, w = v.inner_w + 4.8, h = v.inner_h + 1.6, cw = (v.inner_l + 2.4) / v.cols, cd = (v.inner_w + 2.4) / v.rows;
+      return [P('Top corner', [w, h, l], ['inner_l', Z, 1], ['inner_w', X, 1], ['inner_h', Y, 1]), P('Dividers along', [w * 0.75, h, 1.2 + cw], ['cols', [0, 0, -1], v.cols / cw]), P('Dividers deep', [w - 1.2 - cd, h, l * 0.25], ['rows', X, v.rows / cd]), corner([w, h, 0], [-q, 0, q])]; },
+    hook: () => { const a = v.lean / deg, s = Math.sin(a), c = Math.cos(a), x = v.opening + 9;
+      return [P('Bottom of the hook', [6 + v.opening / 2 + (v.opening / 2 + 6) * q, -(v.opening / 2 + 6) * q, W / 2], ['opening', X, 1 / (0.5 + q / 2)]), P('Tip', [x + s * v.tip, c * v.tip, W / 2], ['tip', [s, c, 0], 1], ['lean', [c, -s, 0], deg / v.tip]),
+        corner([6, v.tip + 43, W], [-q, -q, 0]), ...hole([6, v.tip + 35, W / 2 + v.screw_d / 2])]; },
+  }[id]();
+  // every hole of the board behind the part, and the points that size the prongs
+  const sites = [], size = [];
+  if (on) {
+    for (let c = 0; c < g.C; c++) for (let w = 0; w < g.R; w++) if (!g.blocked(c, w)) {
+      const is = !v.off?.has(c + ',' + w), y = g.H - 3 - w * v.pitch, z = g.x0 + c * v.pitch;
+      sites.push({n: c + ',' + w, on: is, row: w, col: c, p: is ? w ? [-v.pin_len, y, z] : [-v.grip - v.peg_d / 2, y + v.peg_d / 2 + v.lip_len, z] : [0, y, z], base: [0, y, z]});
+    }
+    const h = sites.find(s => s.on && !s.row), p = sites.find(s => s.on && s.row);
+    if (h) size.push(P('Top hooks', h.p, ['lip_len', Y, 1], ['grip', [-1, 0, 0], 1], ['peg_d', [0, 0, -1], 2]));
+    if (p) size.push(P('Lower pins', p.p, ['pin_len', [-1, 0, 0], 1]));
+    // four parts are always two holes wide, so there the spacing is dragged sideways
+    const two = ['peg-hook', 'cable-clip', 'rod-clamp', 'hook'].includes(id);
+    size.push(P('Hole spacing', two ? [0, g.H - 3, g.x0 + v.pitch] : [0, g.H - 3 - v.pitch, g.x0], ['pitch', two ? Z : [0, -1, 0], 1]));
+  }
+  return {shape, sites, size};
 }

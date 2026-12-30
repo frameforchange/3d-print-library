@@ -1,44 +1,44 @@
 
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14162a);--ink:light-dark(#171a33,#eef0fb);--soft:light-dark(#555a75,#b3b8d6);--line:light-dark(#d9dce8,#363a5c);--blue:light-dark(#2447d6,#8ea4ff);--on:light-dark(#fff,#14162a);--field:light-dark(#f3f4f9,#1f2240)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#241f20);--ink:light-dark(#241f20,#efede5);--soft:light-dark(#625a5b,#c2bcb4);--line:light-dark(#d8d4ca,#4c4546);--key:light-dark(#241f20,#efede5);--on:light-dark(#fff,#241f20);--field:light-dark(#f7f6f1,#332d2e);--bad:light-dark(#a8320f,#ffb08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-header{background:#f6b81a;color:#171a33;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Acumin Variable Concept',Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:#241f20;color:#efede5;padding:clamp(28px,5vw,56px) max(5vw,16px)}
 header>*,main,footer{max-width:1160px;margin-inline:auto}
 h1{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0 auto 10px;font-weight:700}
 header p{margin:0 auto 24px;font-size:17px}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 14px}
 nav a{color:inherit;text-decoration:none;display:grid;grid-template-rows:110px auto;gap:8px;text-align:center;border-radius:12px;padding:8px}
-nav a:hover{background:#ffcf4d}nav img{width:100%;height:110px;object-fit:contain}nav b{font-weight:500;line-height:1.25}
+nav a:hover{background:#efede5}nav img{width:100%;height:110px;object-fit:contain}nav b{font-weight:500;line-height:1.25}
 main{padding:0 max(5vw,16px)}
 section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,52px);padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--line);scroll-margin-top:0}
-figure{margin:0;background:#f6b81a;border-radius:16px;display:grid;place-items:center;padding:28px;min-height:300px;align-self:start}
+figure{margin:0;background:#efede5;border-radius:16px;display:grid;place-items:center;padding:28px;min-height:300px;align-self:start}
 figure img{width:100%;height:300px;object-fit:contain}
 .live{width:100%;height:min(70vh,560px)}[hidden]{display:none!important}
-.turn{margin-top:16px;background:#171a33;color:#fff;font-weight:500;text-decoration:none;border-radius:10px;min-height:48px;padding:0 24px;display:grid;place-items:center}
+.turn{margin-top:16px;background:#241f20;color:#fff;font-weight:500;text-decoration:none;border-radius:10px;min-height:48px;padding:0 24px;display:grid;place-items:center}
 h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 6px}section p{margin:0 0 18px;max-width:60ch}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;align-items:end}
 fieldset{border:0;margin:20px 0 0;padding:0}legend{font-weight:500;padding:0;margin-bottom:8px}
-svg{display:block;width:100%;max-height:340px;background:#23252f;border-radius:12px;user-select:none}svg .h{cursor:pointer}svg .h:focus{outline:0}svg .h:focus-visible .t{stroke:#fff;stroke-width:1}svg .p{touch-action:none;cursor:grab}
-.st{font-size:15px;margin:10px 0 0!important}button.q{background:none;color:var(--blue);border:1px solid var(--line);min-height:44px;padding:0 16px;margin:10px 8px 0 0}
-.board{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:26px}.board label{color:#171a33;width:min(100%,300px)}.board span{background:#fff;border-color:#171a33;color:#171a33}.board input{color:#171a33}.board p{margin:0;font-size:15px;max-width:44ch}
+svg{display:block;width:100%;max-height:340px;background:#241f20;border-radius:12px;user-select:none}svg .h{cursor:pointer}svg .h:focus{outline:0}svg .h:focus-visible .t{stroke:#fff;stroke-width:1}svg .p{touch-action:none;cursor:grab}
+.st{font-size:15px;margin:10px 0 0!important}button.q{background:none;color:var(--key);border:1px solid var(--line);min-height:44px;padding:0 16px;margin:10px 8px 0 0}
+.board{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:26px}.board label{color:#241f20;width:min(100%,300px)}.board span{background:#fff;border-color:#241f20;color:#241f20}.board input{color:#241f20}.board p{margin:0;font-size:15px;max-width:44ch}
 label{font-size:14px;line-height:1.3;color:var(--soft);display:grid;gap:5px}
 label span{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px;padding-right:12px}
-label span:focus-within{outline:3px solid var(--blue);outline-offset:1px}
-input{flex:1;width:100%;height:46px;border:0;background:none;color:var(--ink);font:500 16px Rubik,system-ui,sans-serif;padding:0 12px;outline:0}i{font-style:normal}
-button{margin:16px 0 8px;min-height:48px;padding:0 24px;border:0;border-radius:10px;background:var(--blue);color:var(--on);font:500 16px Rubik,system-ui,sans-serif;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+label span:focus-within{outline:3px solid var(--key);outline-offset:1px}
+input{flex:1;width:100%;height:46px;border:0;background:none;color:var(--ink);font:500 16px 'Acumin Variable Concept',Archivo,system-ui,sans-serif;padding:0 12px;outline:0}i{font-style:normal}
+button{margin:16px 0 8px;min-height:48px;padding:0 24px;border:0;border-radius:10px;background:var(--key);color:var(--on);font:500 16px 'Acumin Variable Concept',Archivo,system-ui,sans-serif;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:3px}
 output{display:block;font-size:15px;color:var(--soft)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:10px;padding:12px 14px;font:15px/1.5 Rubik,system-ui,sans-serif;margin:14px 0 0;user-select:all}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:10px;padding:12px 14px;font:15px/1.5 'Acumin Variable Concept',Archivo,system-ui,sans-serif;margin:14px 0 0;user-select:all}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:22px 0 0;font-size:15px}dt{color:var(--soft)}dd{margin:0}
 footer{padding:32px max(5vw,16px) 56px}footer p{max-width:68ch;margin:0 0 12px}
-select.ver{display:block;width:100%;height:48px;margin-top:6px;font:500 16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px}form>label{display:block;margin-bottom:16px}.vi{margin:0 0 4px}.vi a{color:var(--blue)}.fn{margin:18px 0 0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}.fn b{color:var(--ink);font-weight:500}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.acts button{margin:0!important}
+select.ver{display:block;width:100%;height:48px;margin-top:6px;font:500 16px 'Acumin Variable Concept',Archivo,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px}form>label{display:block;margin-bottom:16px}.vi{margin:0 0 4px}.vi a{color:var(--key)}.fn{margin:18px 0 0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}.fn b{color:var(--ink);font-weight:500}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.acts button{margin:0!important}
 #batch{max-width:1160px;margin:0 auto;padding:clamp(28px,4vw,52px) max(5vw,16px) 12px}@media(min-width:1290px){#batch{padding-inline:0}}
 #batch ul{list-style:none;margin:0;padding:0}#batch li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}#batch li span{font-size:14px;color:var(--soft);display:block}#batch li b{font-weight:500}
 .qty{display:flex;align-items:center;gap:4px}.qty button{margin:0;width:44px;padding:0;font-size:20px}.qty i{min-width:28px;text-align:center}[hidden]{display:none!important}
-#bed{display:block;width:100%;height:auto;max-height:none;aspect-ratio:266/276;max-width:600px;margin:12px 0;border-radius:12px;background:#23252e}.pt{cursor:grab;touch-action:none;outline:none}.pt rect{stroke:#fff;stroke-width:0}.pt.on rect,.pt:focus-visible rect{stroke-width:1.6}.pt text{font:500 9px Rubik,sans-serif;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tabs button{margin:0}.tabs [aria-pressed=true]{background:var(--blue);color:var(--on)}.msg{margin:12px 0;white-space:pre-line}.plate .sel{min-height:44px}
-.pill{position:fixed;right:16px;bottom:16px;background:var(--blue);color:var(--on);text-decoration:none;font-weight:500;border-radius:24px;padding:12px 20px;box-shadow:0 2px 10px #0006}
+#bed{display:block;width:100%;height:auto;max-height:none;aspect-ratio:266/276;max-width:600px;margin:12px 0;border-radius:12px;background:#241f20}.pt{cursor:grab;touch-action:none;outline:none}.pt rect{stroke:#fff;stroke-width:0}.pt.on rect,.pt:focus-visible rect{stroke-width:1.6}.pt text{paint-order:stroke;stroke:#efede5;stroke-width:2.5px;font:700 10px Archivo,sans-serif;fill:#241f20;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tabs button{margin:0}.tabs [aria-pressed=true]{background:var(--key);color:var(--on)}.msg{margin:12px 0;white-space:pre-line}.plate .sel{min-height:44px}
+.pill{position:fixed;right:16px;bottom:16px;background:var(--key);color:var(--on);text-decoration:none;font-weight:500;border-radius:24px;padding:12px 20px;box-shadow:0 2px 10px #0006}
 @media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}figure{min-height:0;padding:20px}figure img{height:220px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:10px}}
 @media(min-width:900px){nav{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
