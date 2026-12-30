@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D print library</title>
+<meta name="claude:search" content="A tool for eight 3D-printable peg board and camera parts. Change sizes, prongs and corners on a spinning model, lay parts out on a printer plate with spacing warnings, download a 3MF, and leave test notes. Yellow panels with blue parts. Also a parametric parts catalogue or print configurator.">
+<meta name="description" content="Pick a part, change its sizes and peg board prongs, lay it out and download a print file for the Bambu Lab A1.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>/*BASE*/
+header ol{margin:0 0 4px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 28px;counter-reset:s}header li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;align-items:start;font-size:15px;line-height:1.45}header li::before{content:counter(s);font-size:28px;font-weight:700;line-height:1}header li b{font-weight:500}
+nav{max-width:1160px;margin:0 auto;padding:22px max(5vw,16px) 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}nav button{margin:0;padding:8px;background:none;color:var(--ink);display:grid;grid-template-rows:80px auto;gap:6px;font-size:15px;line-height:1.25;border-radius:12px;min-height:0}nav button:hover{background:var(--field)}nav button[aria-pressed=true]{background:#f6b81a;color:#171a33}nav img{height:80px}
+@media(min-width:560px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1000px){nav{grid-template-columns:repeat(8,minmax(0,1fr))}}
+section{border:0;scroll-margin-top:0}figure{padding:0;min-height:0;overflow:hidden;position:relative;display:block}#gl{display:block;width:100%;height:clamp(300px,46vw,520px);touch-action:pan-y;cursor:grab}
+figure .vb{display:flex;gap:8px;padding:0 14px 14px}figure button{margin:0;background:#171a33;color:#fff;min-height:44px;padding:0 18px}#size{font-size:15px;color:var(--soft);margin:12px 0 0}#hint{font-size:14px;color:#171a33;padding:0 14px 12px;margin:0}
+.f{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}label small{font-size:13px;min-height:0;color:#c4213c}@media(prefers-color-scheme:dark){label small{color:#ff8b9c}}label.bad span{border-color:#c4213c}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink);font-weight:500;margin-top:14px}label.ck input{flex:none;width:22px;height:22px;accent-color:var(--blue)}
+#pr{height:auto;max-height:340px}details{margin:14px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:500}summary::before{content:'+';width:22px;font-size:20px}details[open] summary::before{content:'–'}
+.fn{margin-top:16px}.acts{margin-top:10px}button:disabled{opacity:.45;cursor:default}output:empty{display:none}output{margin-top:10px}
+.wide{max-width:1160px;margin:0 auto;padding:clamp(24px,4vw,44px) max(5vw,16px)}@media(min-width:1290px){.wide,nav{padding-inline:0}}textarea{width:100%;min-height:110px;font:16px/1.5 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+#notes{background:#f6b81a;color:#171a33;color-scheme:light}#notes label{color:#171a33}#notes textarea,#notes select,#notes .plain{background:#fff;color:#171a33;border-color:#171a33}#notes .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px}#notes h3{font-size:20px;line-height:1.2;margin:0 0 12px}#notes ul{margin:0 0 8px;padding-left:20px;max-width:68ch}#notes li{margin-bottom:6px}#notes .two{margin-top:26px}#nq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}#nq label,#notes .two label{align-content:start;margin-bottom:12px}#notes .plain{height:48px;border:1px solid;border-radius:10px;flex:none}#notes button{background:#171a33;color:#fff}#notes output{color:#171a33}#notes pre{background:#fff}
+.set{border-collapse:collapse;margin:0 0 16px;font-size:15px}.set td,.set th{text-align:left;padding:8px 20px 8px 0;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}.set th{color:var(--soft);white-space:nowrap}
+</style></head><body>
+<header><h1>3D print library</h1><p>Eight parts for a peg board and camera gear. Change one, lay it out and download a print file for the Bambu Lab A1. This is a test version, and your notes will shape the next one.</p>
+<ol><li><span><b>Pick a part</b> and change its sizes, prongs or corners.</span></li><li><span><b>Add it to the plate.</b> Add as many parts as you like and drag them around.</span></li><li><span><b>Download the file</b> and open it in Bambu Studio to slice and print.</span></li><li><span><b>Leave notes</b> at the bottom of the page and send them back.</span></li></ol></header>
+<nav aria-label="Parts"><!--NAV--></nav>
+<main><section id="editor"><div><figure><canvas id="gl" aria-label="3D view of the part"></canvas><div class="vb"><button type="button" id="spin">Stop</button><button type="button" id="over">See underneath</button></div><p id="hint">Drag sideways to turn it. It lies the way it prints.</p></figure><p id="size" aria-live="polite">Getting the shapes ready…</p></div>
+<div><h2 id="name"></h2><p id="use"></p>
+<label>Saved copies<select id="ver" class="ver"></select></label>
+<div class="f" id="fields"></div>
+<label class="ck"><input type="checkbox" id="pron">Peg board prongs on the back</label>
+<div id="prbox"><svg id="pr" role="group" aria-label="Back of the part, seen from behind"></svg><p class="st" id="prst"></p><button type="button" class="q" id="fill">Fill all the holes</button>
+<details><summary>Hole spacing and prong sizes</summary><p>Hole spacing starts at 16 mm, read from a photo. Measure your own board from the middle of one hole to the middle of the next before you print.</p><div class="f" id="adv"></div></details></div>
+<p class="fn">File name: <b id="file"></b></p>
+<div class="acts"><button type="button" id="add" class="needs" disabled>Add to plate</button><button type="button" id="one" class="q needs" disabled>Download just this</button><button type="button" id="save" class="q">Save a copy</button><button type="button" id="reset" class="q">Start again</button><button type="button" id="drop" class="q" hidden>Remove this copy</button></div>
+<output id="out" aria-live="polite"></output>
+<dl><dt>You also need</dt><dd id="needs"></dd><dt>Good to know</dt><dd id="tip"></dd></dl></div></section></main>
+<div id="batch"><h2>Your plate</h2><p class="empty">Nothing here yet. Tap “Add to plate” on each part you want to print together.</p><ul></ul>
+<div class="plate" hidden><div class="tabs" role="group" aria-label="Plates"></div><svg id="bed" aria-label="Print plate seen from above, front edge at the bottom"></svg><div class="acts sel"></div><p class="msg" aria-live="polite"></p>
+<div class="acts"><button type="button" id="get">Download this plate</button><button type="button" class="q tidy">Arrange for me</button><button type="button" class="q" id="clear">Clear the plate</button></div><output id="pout" aria-live="polite"></output>
+<p class="st">Red can’t be printed there. Orange is closer than 5 mm. The striped corner stays clear because Bambu’s A1 profile marks it for a nozzle check. Each plate is one file and one plastic.</p></div></div>
+<a class="pill" href="#batch" hidden></a>
+<div class="wide" id="print"><h2>In Bambu Studio</h2><p>Open the file, choose your A1 and plastic, and check these before you slice. Bambu Studio may say the file isn’t from Bambu Lab and leave some settings out.</p>
+<table class="set"><tr><th>Layer height</th><td>0.2 mm</td></tr><tr><th>Plastic</th><td>PETG, or PLA for trays</td></tr><tr><th>Walls and infill</th><td>Shown under each part’s 3D view</td></tr><tr><th>Supports</th><td>On for parts with prongs, off without</td></tr><tr><th>Layout</th><td>Matches the plate you set out here</td></tr></table>
+<p><b>To mount a part,</b> tilt its front up, put the top hooks in the holes, then swing it down flat.</p>
+<p><b>None of these has been printed yet,</b> and their strength hasn’t been tested. Printed parts can break without warning. Start with light things, low down, and don’t hang anything over people. Have someone qualified check a part before it holds a camera, light or anything heavy.</p></div>
+<div id="notes"><div class="wide"><h2>Notes for the next version</h2><p>Your notes stay on this device until you press Send. These are the things we most want to know:</p>
+<ul><li>Do the prongs line up with your board and slide in?</li><li>Do cables, rods and phones fit their parts?</li><li>Did Bambu Studio keep the layout, walls, infill and supports?</li><li>Were the supports easy to remove from the prongs?</li><li>Was anything on this page confusing or hard to use?</li></ul>
+<div class="two"><div><h3 id="nh"></h3><div id="nq"></div><label>What happened?<textarea id="ntext"></textarea></label><p class="st">Pick another part above to leave notes on that one.</p></div>
+<div><h3>Everything else</h3><label>Your printer, plastic and board<input class="plain" id="a-printer" placeholder="e.g. A1, PETG, 20 mm holes"></label><label>How was the page to use?<textarea id="a-site"></textarea></label><label>What should we add or change?<textarea id="a-want"></textarea></label></div></div>
+<button type="button" id="send">Send notes</button><output id="nout" aria-live="polite"></output><pre id="sent" hidden></pre></div></div>
+<footer><p>Shapes are built on your device with <a href="https://github.com/elalish/manifold" style="color:var(--blue)">Manifold</a> (Apache 2.0). Nothing you type is uploaded.</p></footer>
+<script type="text/plain" id="wasm">/*WASM*/</script>
+<script type="module">
+/*MANIFOLD*/
+/*PARTS*/
+/*APP*/
+</script></body></html>
